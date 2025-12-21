@@ -13,6 +13,9 @@ def home():
 def dashboard():
     return render_template('dashboard.html')
 
+
+
+
 @app.route('/login', methods=['POST'])
 def login():
     """Endpoint de login que verifica usuario y contraseña"""
@@ -42,6 +45,10 @@ def login():
             return jsonify({"message": "Credenciales incorrectas"}), 401
     except Exception as e:
         return jsonify({"message": f"Error en el servidor: {str(e)}"}), 500
+
+@app.route('/api/prueba', methods=['GET'])
+def prueba():
+    return jsonify({"message": "¡Prueba Gozu!"}), 200
 
 @app.route('/api/gift/<nombre>', methods=['GET'])
 def get_gift_assignment(nombre):
