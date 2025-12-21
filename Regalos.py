@@ -1,33 +1,72 @@
-import random
+from supabase import create_client, Client
+import random 
+from cryptography.fernet import Fernet
+
+SUPABASE_URL = "https://cfqlyeudnjkvanxppdxw.supabase.co"
+SUPABASE_KEY = "sb_publishable_E-_LfyYrQ51uobFrvjxmTg_Q2EElWTd"
+supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
+KEY = b'XUTLs2RRSSAP_KnBOrwmSjjCXRyCNlEfZSATYgI39aE='
+fernet = Fernet(KEY)
 
 familia = ["Heber", "Aaron", "Dama", "Seve", "Gerson"]
 
-regala_anterior = {
-    "Heber": "Aaron",
-    "Dama": "Seve",
-    "Seve": "Gerson",
-    "Aaron": "Heber",
-    "Gerson": "Dama"
-}
-
-while True:
+def generar_primer_sorteo(anio):
     mezclado = familia[:]
     random.shuffle(mezclado)
 
-    valido = True
-    asignacion = {}
+    for regala, regalado in zip(familia, mezclado):
+        if regala == regalado:
+            return generar_primer_sorteo(anio)
 
-    for i in range(len(familia)):
-        giver = familia[i]
-        receiver = mezclado[i]
+    for regala, regalado in zip(familia, mezclado):
+        supabase.table("Organizacion").insert({
+            "año": anio,
+            "regala": fernet.encrypt(regala.encode()).decode(),
+            "regalado": fernet.encrypt(regalado.encode()).decode()
+        }).execute()
 
-        if giver == receiver or regala_anterior[giver] == receiver:
-            valido = False
+    print(" Primer sorteo generado")
+
+def generar_nuevo_sorteo(anio_nuevo, anio_anterior):
+    # Leer sorteo anterior
+    data = supabase.table("Organizacion") \
+        .select("regala, regalado") \
+        .eq("año", anio_anterior) \
+        .execute()
+
+    regala_anterior = {}
+
+    for fila in data.data:
+        regala = fernet.decrypt(fila["regala"].encode()).decode()
+        regalado = fernet.decrypt(fila["regalado"].encode()).decode()
+        regala_anterior[regala] = regalado
+
+    while True:
+        mezclado = familia[:]
+        random.shuffle(mezclado)
+        valido = True
+        nuevo = {}
+
+        for giver, receiver in zip(familia, mezclado):
+            if giver == receiver:
+                valido = False
+                break
+            if regala_anterior.get(giver) == receiver:
+                valido = False
+                break
+            nuevo[giver] = receiver
+
+        if valido:
             break
 
-        asignacion[giver] = receiver
+    for regala, regalado in nuevo.items():
+        supabase.table("Organizacion").insert({
+            "año": anio_nuevo,
+            "regala": fernet.encrypt(regala.encode()).decode(),
+            "regalado": fernet.encrypt(regalado.encode()).decode()
+        }).execute()
 
-    if valido:
-        break
+    print(" Nuevo sorteo generado")
 
-print(asignacion)
+# Ejemplo de uso
+generar_nuevo_sorteo(2025, 2024)

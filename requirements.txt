@@ -1,2 +1,6 @@
-flask
 gunicorn
+Flask==3.0.0
+cryptography==41.0.7
+supabase==2.3.0
+python-dotenv==1.0.0
+Werkzeug==3.0.1
