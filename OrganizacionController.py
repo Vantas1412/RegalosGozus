@@ -3,7 +3,7 @@ from cryptography.fernet import Fernet
 
 # Configuración
 SUPABASE_URL = "https://cfqlyeudnjkvanxppdxw.supabase.co"
-SUPABASE_KEY = "sb_publishable_E-_LfyYrQ51uobFrvjxmTg_Q2EElWTd"
+SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNmcWx5ZXVkbmprdmFueHBwZHh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjYxMDEyMzAsImV4cCI6MjA4MTY3NzIzMH0.8yV65Liy7cvmziOU8P-0S5UhOjPZauclrtiGvSw4u0U"
 KEY = b'XUTLs2RRSSAP_KnBOrwmSjjCXRyCNlEfZSATYgI39aE='
 
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
